@@ -28,8 +28,20 @@ button.alt{background:#e3e8ee;color:var(--ink)}button.dng{background:var(--red)}
 .sets{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center}.err{background:#fde0e0;color:#a22;padding:10px;border-radius:6px;margin:10px 0}.ok{background:#e3f2dc;color:#3d7a08;padding:10px;border-radius:6px;margin:10px 0}
 .sk{height:70px;border-radius:8px;background:linear-gradient(90deg,#dde4ea,#eef2f5,#dde4ea);background-size:200% 100%;animation:s 1.2s infinite;margin-bottom:10px}@keyframes s{to{background-position:-200% 0}}
 .logo{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#dfe6ec}
+body[data-g=men]{--side:#0b6e86;--bg:#e6f1f4}
+body[data-g=ladies]{--side:#9d2463;--bg:#f7e9f0}
+body[data-g=men],body[data-g=ladies]{--teal:var(--side);--org:var(--side);--blue:var(--side);--grn:var(--side);--navy:var(--side)}
+body[data-g=men] header.top,body[data-g=ladies] header.top{background:var(--side);border-color:var(--side);color:#fff}
+header.top strong{display:block;font-size:16px;margin-top:4px}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side button{background:#fff;border:2px solid;font-size:17px;padding:10px}
+.side button small{display:block;font-size:12px;font-weight:600}
+.side .men{color:#0b6e86}.side .ladies{color:#9d2463}
+.side button[aria-pressed=true]{color:#fff}
+.side .men[aria-pressed=true]{background:#0b6e86;border-color:#0b6e86}
+.side .ladies[aria-pressed=true]{background:#9d2463;border-color:#9d2463}
 </style></head><body>
-<header class="top"><h1>North Coast Merry-Go-Round</h1><p id="sub">Volleyball · North Coast, Mombasa, Kenya</p></header>
+<header class="top"><h1>North Coast Merry-Go-Round</h1><strong id="side"></strong><p id="sub">Volleyball · North Coast, Mombasa, Kenya</p></header>
 <main id="app"></main>
 <nav class="bot" aria-label="Main"><a href="/" data-n="home">Home</a><a href="/fixtures" data-n="fixtures">Fixtures</a><a href="/results" data-n="results">Results</a><a href="/standings" data-n="standings">Table</a><a href="/teams" data-n="teams">Teams</a><a href="/news" data-n="news">News</a><a href="/gallery" data-n="gallery">Gallery</a><a href="/leaders" data-n="leaders">Leaders</a><a href="/about" data-n="about">About</a></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -73,7 +85,7 @@ const QL=[["fixtures", "Match schedule", "View Fixtures", "See upcoming matches,
 const IC={"fixtures": "M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2zM5 9h14v11H5z", "results": "M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z", "standings": "M4 20h4V10H4zm6 0h4V4h-4zm6 0h4v-7h-4z", "teams": "M16 11a3 3 0 100-6 3 3 0 000 6zM8 11a3 3 0 100-6 3 3 0 000 6zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.200.9 2 2 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500z", "news": "M4 3h16v18H4zM7 8h10v2H7zm0 4h10v2H7zm0 4h6v2H7z", "gallery": "M4 4h16v16H4zM6 18h12l-4-5-3 4-2-2z", "leaders": "M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-3.300 0-8 1.700-8 5v1h16v-1c0-3.300-4.700-5-8-5z", "about": "M12 2a10 10 0 100 20 10 10 0 000-20zM11 7h2v2h-2zm0 4h2v6h-2z"};
 const pc=p=>`<div class="card" style="--c:var(--blue)"><div class="row" style="justify-content:flex-start;gap:12px">${p.photo_url?`<img class="logo" src="${esc(p.photo_url)}" alt="" loading="lazy">`:'<div class="logo"></div>'}<div><b>${esc(p.name)}</b>${p.jersey!=null?' #'+p.jersey:''}<p class="mut" style="margin:0">${esc(p.position||'')} ${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:''}</p></div></div></div>`;
 const roster=id=>{const a=D.pl.filter(p=>p.team_id===id),g=r=>a.filter(p=>p.role===r);return '<h2>Team manager and coach</h2>'+(g('manager').map(p=>pc({...p,position:'Team manager'})).concat(g('coach').map(p=>pc({...p,position:'Coach'}))).join('')||empty('Manager and coach not added yet.'))+'<h2>Players</h2>'+(g('player').map(pc).join('')||empty('No players added yet.'))};
-const tog=()=>`<div class="tabs" role="group" aria-label="Category" style="margin-top:12px">${[['men','Men'],['ladies','Ladies']].map(([k,l])=>`<button style="flex:1" class="${G===k?'on':''}" data-g="${k}" aria-pressed="${G===k}">${l}</button>`).join('')}</div>`;
+const tog=()=>`<div class="side" role="group" aria-label="Choose men's or ladies' competition">${[['men',"Men's"],['ladies',"Ladies'"]].map(([k,l])=>`<button class="${k}" data-g="${k}" aria-pressed="${G===k}">${l}<small>${D.t.filter(t=>t.active&&t.category===k).length} teams</small></button>`).join('')}</div>`;
 const V={
 news(){return `<h2>Announcements</h2>${list(pub(),'No announcements available.',ann)}`},
 gallery(){return D.g.length?`<h2>Gallery</h2><div class="grid">${D.g.map(x=>`<figure class="card" style="--c:var(--red);margin:0;padding:8px"><img src="${esc(x.image_url)}" alt="${esc(x.caption||'Photo')}" style="width:100%;border-radius:6px" loading="lazy"><figcaption class="mut">${esc(x.caption||'')}</figcaption></figure>`).join('')}</div>`:empty('No photos have been added yet.')},
@@ -170,6 +182,9 @@ async function render(){
  const p=location.pathname.replace(/\/$/,'')||'/',[,r,id]=p.split('/'),k=r||'home';
  document.querySelectorAll('nav.bot a').forEach(a=>a.classList.toggle('on',a.dataset.n===(k==='team'?'teams':k==='match'?'results':k==='match'?'results':k)));
  try{if(!D){app.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';await load()}
+  const mm=k==='match'&&D.m.find(x=>x.id===id),cat=k==='team'?D.tm[id]?.category:mm?D.tm[mm.team1_id]?.category:['home','fixtures','results','standings','teams'].includes(k)?G:'';
+  if(cat)G=cat;document.body.dataset.g=cat||'';$('#side').textContent=cat?(cat==='ladies'?"Ladies' competition":"Men's competition"):'';
+  $('meta[name=theme-color]').content=cat?(cat==='ladies'?'#9d2463':'#0b6e86'):'#ffffff';
   app.innerHTML=(['home','fixtures','results','standings','teams'].includes(k)?tog():'')+(V[k]||V.home)(id);scrollTo(0,0)
  }catch(e){app.innerHTML=`<div class="err">Could not load data: ${esc(e.message||e)}<div class="acts"><button onclick="D=null;render()">Try again</button></div></div>`}}
 sb.auth.onAuthStateChange(()=>{if(location.pathname.startsWith('/admin'))render()});
